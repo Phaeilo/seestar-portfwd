@@ -1,0 +1,26 @@
+services:
+  seestar:
+    build: .
+    image: seestar-portfwd
+    env_file:
+      - path: .env
+        required: false       # .env is optional; creds can come from the shell
+    stdin_open: true          # so `compose run` can prompt
+    tty: true
+    # qemu/bionic's linker calls personality(), which the default seccomp profile blocks.
+    security_opt:
+      - seccomp:unconfined
+    # Device ports, host loopback only. 80/22/445 remapped to avoid clashes.
+    ports:
+      - "127.0.0.1:4700:4700"    # JSON-RPC control
+      - "127.0.0.1:4350:4350"    # firmware control
+      - "127.0.0.1:8080:80"      # file/image server
+      - "127.0.0.1:4801:4801"    # file API
+      - "127.0.0.1:4800:4800"    # image stream
+      - "127.0.0.1:4804:4804"    # wide image stream
+      - "127.0.0.1:1935:1935"    # RTMP video
+      - "127.0.0.1:4361:4361"    # firmware upload
+      - "127.0.0.1:4445:445"     # SMB
+      - "127.0.0.1:2222:22"      # SSH
+      - "127.0.0.1:32323:32323"  # ASCOM Alpaca
+    restart: "no"
