@@ -111,12 +111,19 @@ static struct portmap PORTS[] = {
     { 4801,  1, -1 },   // file-management API
     { 4800,  1, -1 },   // image stream
     { 4804,  1, -1 },   // wide-lens image stream
-    { 1935,  1, -1 },   // nginx-RTMP video
+    { 4554,  1, -1 },   // telephoto RTSP video
+    { 4555,  1, -1 },   // wide-lens RTSP video
     { 4361,  1, -1 },   // firmware upload
     { 445,   1, -1 },   // Samba (images share)
     { 22,    1, -1 },   // OpenSSH
     { 32323, 1, -1 },   // ASCOM Alpaca
 };
+// Other ports seen listening on the device, investigated and not forwarded:
+//   4701/4702  duplicate zwoair_imager JSON-RPC listeners (same as 4700)
+//   4030/4500  zwoair_guider serial-bridge/binary-frame
+//   4040       zwoair_guider, unidentified JSON-RPC method set
+//   4400       zwoair_guider PHD2-style control API
+//   3893       zwoair_imager, internal RTSP-pipeline
 #define NPORTS ((int)(sizeof(PORTS) / sizeof(PORTS[0])))
 
 static int hold_seconds(void) {

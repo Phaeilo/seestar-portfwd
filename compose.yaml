@@ -18,7 +18,8 @@ services:
       - "127.0.0.1:4801:4801"    # file API
       - "127.0.0.1:4800:4800"    # image stream
       - "127.0.0.1:4804:4804"    # wide image stream
-      - "127.0.0.1:1935:1935"    # RTMP video
+      - "127.0.0.1:4554:4554"    # telephoto RTSP video
+      - "127.0.0.1:4555:4555"    # wide-lens RTSP video
       - "127.0.0.1:4361:4361"    # firmware upload
       - "127.0.0.1:4445:445"     # SMB
       - "127.0.0.1:2222:22"      # SSH

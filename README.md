@@ -1,8 +1,8 @@
 # seestar-portfwd
 
 Connect to your ZWO Seestar telescope over the Internet from a computer -
-the same **Telescope Network** path the phone app uses - and forward its service
-ports to `localhost` so you can drive it with any software.
+using the same **Telescope Network** path the phone app uses - and forward its
+service ports to `localhost` so you can drive it with any software.
 
 It runs the Seestar app's own ThroughTek Kalay libraries under `qemu-arm` in a
 container, authenticates with your ZWO account, opens the P2P tunnel, and
@@ -44,8 +44,53 @@ SEESTAR_USER=... SEESTAR_PASSWORD=... ./seestar_status.py
 
 # call any JSON-RPC method against a running tunnel
 ./seestar_rpc.py get_device_state
-./seestar_rpc.py scope_goto_target '{"ra":5.6,"dec":-1.2}'
 ./seestar_rpc.py popen '{"cmd": "id"}'
+```
+
+`seestar_rpc.py` talks the same JSON-RPC-over-TCP protocol as the phone app
+(port 4700) - the examples below drive the mount and cameras the same way the
+app itself would.
+
+### Pointing
+
+Jog with a dead-man command (auto-stops after `dur_sec`, `percent: 0` stops
+early); `angle` is screen-relative: `0` right, `90` up, `180` left, `270` down.
+Or slew straight to RA/Dec (hours, degrees):
+
+```bash
+./seestar_rpc.py scope_speed_move '{"percent": 30, "angle": 0, "level": 1, "dur_sec": 2}'
+./seestar_rpc.py scope_goto '[5.6, -1.2]'
+```
+
+### Focusing
+
+Absolute step position (0-`max_step`, see `get_device_state().focuser`),
+larger = closer focus. Or let the device autofocus:
+
+```bash
+./seestar_rpc.py get_focuser_position
+./seestar_rpc.py move_focuser '{"step": 1361, "ret_step": true}'
+./seestar_rpc.py start_auto_focuse
+```
+
+### Streaming the cameras
+
+Both cameras stream live over RTSP once a view is started - the ports don't
+listen until then. One call starts (and stops) both at once:
+
+```bash
+./seestar_rpc.py iscope_start_view '{"mode": "scenery"}'
+vlc rtsp://127.0.0.1:4554/stream   # telephoto
+vlc rtsp://127.0.0.1:4555/stream   # wide-angle
+./seestar_rpc.py iscope_stop_view
+```
+
+### Parking
+
+Folds the mount back to its stowed position and stops tracking:
+
+```bash
+./seestar_rpc.py scope_park
 ```
 
 ## Ports
@@ -59,7 +104,7 @@ All known device services are forwarded and published on `127.0.0.1`:
 | 8080 | 80 | file/image server |
 | 4801 | 4801 | file API |
 | 4800 / 4804 | 4800 / 4804 | image / wide stream |
-| 1935 | 1935 | RTMP video |
+| 4554 / 4555 | 4554 / 4555 | RTSP video, telephoto / wide |
 | 4361 | 4361 | firmware upload |
 | 4445 | 445 | SMB (eMMC images share) |
 | 2222 | 22 | SSH |
