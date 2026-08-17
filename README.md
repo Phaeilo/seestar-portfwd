@@ -93,6 +93,28 @@ Folds the mount back to its stowed position and stops tracking:
 ./seestar_rpc.py scope_park
 ```
 
+### SSH access
+
+The `pi` user's password is set by the vendor and unknown to us,
+install a SSH pubkey for the `pi` user with the `popen` JSON-RPC method to
+still get a shell on the device:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/seestar_pi   # or use existing key
+PUBKEY=$(cat ~/.ssh/seestar_pi.pub)
+
+CMD="mkdir -p /home/pi/.ssh \
+  && echo '$PUBKEY' >> /home/pi/.ssh/authorized_keys \
+  && chown -R pi:pi /home/pi/.ssh \
+  && chmod 700 /home/pi/.ssh \
+  && chmod 600 /home/pi/.ssh/authorized_keys \
+  && chmod g-w /home/pi"
+RPC_ARG=$(python3 -c 'import json, sys; print(json.dumps({"cmd": sys.argv[1]}))' "$CMD")
+
+./seestar_rpc.py popen "$RPC_ARG"
+ssh -i ~/.ssh/seestar_pi -p 2222 pi@127.0.0.1
+```
+
 ## Ports
 
 All known device services are forwarded and published on `127.0.0.1`:
